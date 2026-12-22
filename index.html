@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="img/logo.png">
+<meta name="description" content="Grand Kiff à Bordeaux : le jeu vidéo gratuit dans les rues de Bordeaux. Courses, missions, drift sur les quais, 27 lieux à découvrir. Sur téléphone et ordinateur, dès le 25 décembre.">
+<meta property="og:title" content="Grand Kiff à Bordeaux">
+<meta property="og:description" content="Le jeu vidéo gratuit dans les rues de Bordeaux, dès le 25 décembre.">
+<meta property="og:image" content="https://grandkiff.fr/img/pere-noel.jpg">
+<title>Grand Kiff à Bordeaux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+   VOICE: joyeux, clair, tout public et commerçants bordelais.
+   IDEA: l'affiche du jeu, comme un panneau de ville en vin et or.
+   PICTURE: la vraie place de la Bourse dans le jeu, en grand.
+   COLOUR and TYPE: charte « Vin de Bordeaux » du jeu, Anton + Fredoka.
+   LAYOUT: bandeau titre, capture pleine largeur, chiffres, missions, téléphone, lieux, partenaires, inscription. */
+:root{color-scheme:light dark;--vin:#3a0d1c;--rouge:#8c1d3f;--or:#e8c27a;--creme:#fbf1e3;
+--bg:light-dark(#fbf1e3,#24070f);--ink:light-dark(#3a0d1c,#fbf1e3);--card:light-dark(#fff,#3a0d1c);--soft:light-dark(#6b3a48,#e3cdb8);--line:light-dark(#e6d3b8,#5a2233)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Fredoka,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+h1,h2,h3,.logo,.num b{font-family:Anton,Impact,sans-serif;font-weight:400}
+h2{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+h3{font-size:22px;line-height:1.1;margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}
+.soft{color:var(--soft)}
+
+nav{position:sticky;top:0;z-index:5;background:var(--vin);color:var(--creme);border-bottom:3px solid var(--or)}
+nav .wrap{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);flex-wrap:wrap}
+nav .mini{font-family:Anton,Impact,sans-serif;background:var(--or);color:var(--vin);padding:2px 8px;transform:rotate(-4deg);font-size:20px}
+nav a{text-decoration:none;font-weight:500;font-size:15px;opacity:.9}
+nav a:hover{opacity:1;text-decoration:underline}
+nav .cta{margin-left:auto;background:var(--or);color:var(--vin);padding:8px 14px;border-radius:8px;opacity:1;font-weight:600}
+
+.hero{background:var(--vin);color:var(--creme);padding-bottom:0}
+.hero .top{display:flex;align-items:center;gap:clamp(18px,3vw,40px);flex-wrap:wrap;margin-bottom:28px}
+.logo{font-size:clamp(64px,9vw,112px);line-height:.9;background:var(--or);color:var(--vin);padding:8px 18px 4px;border:5px solid var(--vin);outline:3px solid var(--or);box-shadow:10px 10px 0 var(--rouge);transform:rotate(-4deg)}
+.hero h1{font-size:clamp(40px,6vw,76px);line-height:1;margin:0;text-transform:uppercase}
+.hero h1 span{color:var(--or)}
+.hero .sub{font-size:clamp(17px,1.8vw,21px);margin:12px 0 0;color:#efe0c8;max-width:40ch}
+.shot{position:relative;border-radius:14px 14px 0 0;overflow:hidden;border:4px solid var(--or);border-bottom:0;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+.shot img{width:100%;aspect-ratio:1600/544;object-fit:cover}
+.play{position:relative;border-radius:14px 14px 0 0;overflow:hidden;border:4px solid var(--or);border-bottom:0;box-shadow:0 -10px 40px rgba(0,0,0,.35);background:#000;aspect-ratio:16/9;max-height:78vh;width:100%}
+.play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55)}
+.play iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.go{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;border:0;background:transparent;cursor:pointer;color:#fff;font:500 17px Fredoka,sans-serif}
+.go span{font:400 clamp(34px,5vw,56px) Anton,Impact,sans-serif;background:var(--or);color:var(--vin);padding:10px 40px 6px;border-radius:12px;box-shadow:6px 6px 0 var(--rouge);transition:transform .15s}
+.go:hover span,.go:focus-visible span{transform:scale(1.06)}
+.play.full{position:fixed;inset:0;z-index:50;max-height:none;aspect-ratio:auto;border:0;border-radius:0;height:100dvh}
+.quit{display:none;position:fixed;z-index:51;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);min-height:36px;padding:0 10px;border-radius:999px;border:2px solid var(--or);background:rgba(58,13,28,.9);color:var(--or);font:500 13px Fredoka,sans-serif}
+.full~.quit{display:block}
+body:has(.play.full){overflow:hidden}
+.bar{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:10px 0 0}
+.bar button,.bar a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;border:2px solid var(--or);background:transparent;color:var(--or);font:500 15px Fredoka,sans-serif;text-decoration:none;cursor:pointer}
+.bar .hint{margin-right:auto;border:0;padding:0;color:#efe0c8;font-size:14px}
+.logos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.logos div{aspect-ratio:3/2;display:grid;place-items:center;text-align:center;border:2px dashed var(--line);border-radius:12px;color:var(--soft);font-size:14px;padding:8px;background:var(--bg)}
+.logos b{display:block;font:400 22px Anton,Impact,sans-serif;color:var(--ink)}
+.maq{background:var(--or);color:var(--vin);text-align:center;font-size:14px;font-weight:500;padding:6px 12px}
+.tag{position:absolute;right:14px;bottom:14px;background:rgba(58,13,28,.92);color:var(--creme);border-left:4px solid var(--or);padding:6px 12px;border-radius:6px;font-size:14px}
+
+.nums{background:var(--rouge);color:var(--creme)}
+.nums .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:22px max(5vw,16px)}
+.num b{display:block;font-size:clamp(34px,4.5vw,52px);line-height:1;color:var(--or)}
+.num span{font-size:15px}
+
+.jeu .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.jeu .pic img{width:100%;border-radius:14px;border:3px solid var(--vin)}
+.feat{display:grid;gap:14px;margin-top:18px}
+.feat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.feat p{margin:0;font-size:16px}
+.date{display:inline-block;margin-top:16px;background:var(--rouge);color:#fff;border:2px solid var(--or);border-radius:999px;padding:6px 16px;font-weight:600;font-size:16px}
+.mis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px;margin-top:22px}
+.mis article{grid-column:span 2;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mis article:nth-child(1),.mis article:nth-child(2){grid-column:span 3}
+.mis img{width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:3px solid var(--or)}
+.mis .tx{padding:14px 16px 16px}
+.mis .ty{display:inline-block;font-size:13px;font-weight:600;color:var(--rouge);background:light-dark(#f6e4c4,#e8c27a);border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.mis p{margin:0;font-size:16px}
+.aussi{margin-top:18px}
+.tel{background:var(--rouge);color:var(--creme)}
+.tel .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.tel h2{color:#fff}
+.phone{position:relative;background:#111;border-radius:44px;padding:16px 26px;box-shadow:0 0 0 3px #3b3b3b,0 24px 50px rgba(0,0,0,.45);transform:rotate(-2deg)}
+.phone::before{content:"";position:absolute;left:9px;top:50%;width:8px;height:60px;margin-top:-30px;border-radius:4px;background:#2a2a2a}
+.phone::after{content:"";position:absolute;right:-5px;top:28%;width:4px;height:54px;border-radius:2px;background:#3b3b3b}
+.phone img{width:100%;aspect-ratio:844/390;object-fit:cover;border-radius:22px}
+figure{margin:0}
+
+.gal{background:var(--vin);color:var(--creme)}
+.gal .head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.gal .btns{display:flex;gap:8px}
+.gal button{width:48px;height:48px;border-radius:50%;border:2px solid var(--or);background:transparent;color:var(--or);font:600 22px Fredoka,sans-serif;cursor:pointer}
+.gal button:hover,.gal button:focus-visible{background:var(--or);color:var(--vin)}
+.track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-color:var(--or) transparent}
+.track figure{flex:0 0 min(78%,760px);scroll-snap-align:start}
+.track img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;border:3px solid var(--or)}
+.track figcaption{margin-top:10px;font-size:16px;color:#efe0c8}
+.track figcaption b{color:var(--or);font-weight:600}
+
+.pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+.pts div{border-top:4px solid var(--or);padding-top:12px}
+.pts p{font-size:16px}
+
+.part{background:var(--card);border-block:1px solid var(--line)}
+.part .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.demo{position:relative;border-radius:12px;overflow:hidden;border:3px solid var(--vin)}
+.demo img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.pin{position:absolute;left:30%;top:38%;width:74px;height:74px;border-radius:50%;background:#fff;border:4px solid var(--rouge);display:grid;place-items:center;text-align:center;font:400 13px/1 Anton,Impact,sans-serif;color:var(--rouge);box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.pin+.fic{position:absolute;left:42%;top:30%;width:min(54%,260px);background:rgba(42,10,22,.95);color:#fff;border-left:5px solid var(--or);border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.35}
+.fic small{display:block;font-size:13px;color:#efe0c8}
+.fic strong{display:block;font:400 18px Anton,Impact,sans-serif;color:var(--or)}
+.offre{list-style:none;padding:0;margin:16px 0 20px;display:grid;gap:10px}
+.offre li{padding-left:28px;position:relative}
+.offre li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border-radius:3px;background:var(--or);border:2px solid var(--rouge)}
+.btn{display:inline-block;background:var(--rouge);color:#fff;text-decoration:none;padding:13px 20px;border-radius:10px;font-weight:600}
+.mail{font-size:15px;margin-top:10px}
+
+.ins{background:var(--rouge);color:var(--creme)}
+.ins .wrap{max-width:640px}
+.ins h2{color:#fff}
+form{background:var(--vin);border:3px solid var(--or);border-radius:16px;padding:clamp(18px,3vw,28px);margin-top:18px}
+label{display:block;font-weight:500;margin-bottom:6px}
+input[type=email]{width:100%;font:16px Fredoka,sans-serif;padding:13px 14px;border-radius:10px;border:2px solid var(--or);background:var(--creme);color:var(--vin)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.check{display:flex;gap:12px;align-items:flex-start;margin:16px 0;font-weight:400;font-size:15px;line-height:1.45}
+.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--or)}
+form button{width:100%;min-height:50px;border:0;border-radius:10px;background:var(--or);color:var(--vin);font:400 22px Anton,Impact,sans-serif;letter-spacing:.02em;cursor:pointer}
+.err{color:#ffd0d8;font-size:15px;min-height:1.4em;margin:8px 0 0}
+.ok{display:none;text-align:center;padding:8px 0}
+.ok b{display:block;font:400 30px Anton,Impact,sans-serif;color:var(--or)}
+.rgpd{font-size:14px;color:#efe0c8;margin-top:18px}
+.rgpd summary{cursor:pointer;font-weight:500;color:#fff}
+.rgpd p{font-size:14px;margin:8px 0}
+
+footer{background:var(--vin);color:#efe0c8;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:22px max(5vw,16px)}
+
+@media(max-width:860px){.jeu .grid,.part .grid,.tel .grid{grid-template-columns:minmax(0,1fr)}.pts{grid-template-columns:minmax(0,1fr)}.mis{grid-template-columns:minmax(0,1fr)}.mis article,.mis article:nth-child(1),.mis article:nth-child(2){grid-column:auto}}
+@media(max-width:600px){.play{aspect-ratio:4/5;max-height:82vh}.logos{grid-template-columns:repeat(2,minmax(0,1fr))}.bar .hint{display:none}nav a:not(.cta){display:none}.nums .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.tag{font-size:12px;right:8px;bottom:8px}.track figure{flex-basis:88%}.pin{width:56px;height:56px;font-size:11px}.pin+.fic{font-size:12px;padding:7px 9px}.phone{border-radius:28px;padding:10px 16px}.phone img{border-radius:14px}.phone::before{left:5px;width:5px;height:40px;margin-top:-20px}.fic strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+ <img src="img/logo.png" alt="GKB" style="height:40px;width:auto">
+ <a href="#jeu">Le jeu</a><a href="#missions">Les missions</a><a href="#partenaires">Partenaires</a><a href="#inscription">Nouveautés</a>
+ <a class="cta" href="#jouer">Jouer gratuitement</a>
+</div></nav>
+
+<header class="band hero"><div class="wrap">
+ <div class="top">
+  <img class="logoimg" src="img/logo.png" alt="GKB, logo du jeu" style="width:min(320px,70vw);height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))">
+  <div>
+   <h1>Grand Kiff <span>à Bordeaux</span></h1>
+   <p class="sub">Un jeu vidéo pour découvrir Bordeaux en s'amusant, à pied, en voiture, en skate ou en kitesurf sur la Garonne.</p>
+   <span class="date">Disponible gratuitement, sans installation</span>
+  </div>
+ </div>
+ <div class="play" id="jouer">
+  <img src="img/bourse.jpg" alt="">
+  <button class="go" id="go" type="button" aria-label="Lancer le jeu"><span>JOUER</span>Le jeu se lance ici, dans la page</button>
+ </div>
+ <button class="quit" id="quit" type="button">✕ Quitter</button>
+ <div class="bar">
+  <span class="hint">Clavier : flèches pour se déplacer, E pour monter en voiture, F pour les missions</span>
+  <button type="button" id="fs">Plein écran</button>
+  <a href="jeu.html" target="_blank" rel="noopener">Ouvrir le jeu seul</a>
+ </div>
+</div></header>
+
+<section class="band noel" style="background:#8c1d3f;color:#fbf1e3;padding:48px 0"><div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:center">
+ <img src="img/pere-noel.jpg" alt="Le Père Noël tient la plaque GKB, Grand Kiff à Bordeaux" loading="lazy" style="width:100%;height:auto;border-radius:18px;border:6px solid #e8c27a;box-shadow:12px 12px 0 #3a0d1c">
+ <div><h2 style="color:#e8c27a;margin:0 0 12px">Le Père Noël va régaler les Bordelais !</h2>
+ <p style="font-size:18px;margin:0">Cette année, son cadeau tient dans un navigateur : Bordeaux en jeu vidéo, gratuit pour tout le monde. Rendez-vous le 25 décembre pour prendre le volant.</p></div>
+</div></section>
+<section class="nums" aria-label="Le jeu en chiffres"><div class="wrap">
+ <div class="num"><b>27</b><span>lieux de Bordeaux</span></div>
+ <div class="num"><b>22</b><span>missions sans violence</span></div>
+ <div class="num"><b>6</b><span>courses à travers la ville</span></div>
+ <div class="num"><b>2</b><span>visites guidées</span></div>
+</div></section>
+
+<section class="band jeu" id="jeu"><div class="wrap">
+ <div class="grid">
+  <div>
+   <h2>Bordeaux comme terrain de jeu</h2>
+   <p>Le joueur incarne Auguste McQueen, qui débarque à Bordeaux. En vue du dessus, dans l'esprit des jeux vidéo des années 90, il se balade librement dans le centre-ville, des Chartrons à la place de la Victoire, de Saint-Seurin à la Bastide.</p>
+   <p>Chaque monument atteint s'ouvre sur une fiche avec trois anecdotes. Deux visites guidées mènent de lieu en lieu : une version express de 7 lieux et une visite complète de 27 lieux.</p>
+  </div>
+  <figure class="pic"><img src="img/cathedrale.jpg" alt="Capture du jeu : la cathédrale Saint-André et sa fiche" loading="lazy"></figure>
+ </div>
+ <div class="pts">
+  <div><h3>Pour tout le monde</h3><p>Un jeu simple à prendre en main, pour les Bordelais curieux comme pour les visiteurs.</p></div>
+  <div><h3>Sans violence</h3><p>Pas d'arme, pas de bagarre. On conduit, on livre, on aide et on explore.</p></div>
+  <div><h3>Sans installation</h3><p>Le jeu tourne dans le navigateur, sur ordinateur comme sur téléphone.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="missions"><div class="wrap">
+ <h2>Des missions partout dans la ville</h2>
+ <p>22 missions et 6 courses : on prend le volant, on traverse les ponts et on apprend les rues en jouant.</p>
+ <div class="mis">
+  <article><img src="img/m-taxi.jpg" alt="Le taxi devant la gare Saint-Jean" loading="lazy"><div class="tx"><span class="ty">En voiture</span><h3>Taxi de la gare</h3><p>Un voyageur descend du TGV. On prend le taxi devant la gare Saint-Jean et on le conduit jusqu'à la place de la Bourse avant la fin du chrono.</p></div></article>
+  <article><img src="img/m-bus.jpg" alt="Course de bus au départ du stade Chaban-Delmas" loading="lazy"><div class="tx"><span class="ty">Course</span><h3>La course des bus</h3><p>Jour de match : au volant du bus de l'équipe, on fait la course contre deux autres bus, du stade Chaban-Delmas jusqu'à la place de la Bourse.</p></div></article>
+  <article><img src="img/m-pompiers.jpg" alt="Le camion de pompiers devant la halle des Chartrons en feu" loading="lazy"><div class="tx"><span class="ty">Camion de pompiers</span><h3>Le feu aux Chartrons</h3><p>La halle des Chartrons prend feu. Le camion attend à la caserne : il faut foncer et éteindre les quatre foyers.</p></div></article>
+  <article><img src="img/m-kite.jpg" alt="Auguste en kitesurf sur la Garonne devant le miroir d'eau" loading="lazy"><div class="tx"><span class="ty">Kitesurf</span><h3>Rodéo sur la Garonne</h3><p>Slalom entre six bouées sur la Garonne, puis sauts et figures devant le miroir d'eau.</p></div></article>
+  <article><img src="img/m-licornes.jpg" alt="Des licornes sur l'esplanade des Quinconces" loading="lazy"><div class="tx"><span class="ty">À pied</span><h3>Les licornes des Quinconces</h3><p>Des licornes se promènent sur l'esplanade des Quinconces. On les attrape et on les emmène à Cap Sciences.</p></div></article>
+ </div>
+ <p class="aussi soft">Et aussi : livrer des canelés aux Capucins, conduire l'ambulance de Darwin à l'hôpital Saint-André, ramener des chiens au Jardin Public, faire le taxi de la Cité du Vin à la gare…</p>
+</div></section>
+
+<section class="band tel"><div class="wrap grid">
+ <div>
+  <h2>Sur ordinateur et sur téléphone</h2>
+  <p>Sur téléphone, un joystick et des boutons tactiles remplacent le clavier. La fiche de chaque lieu découvert s'affiche en haut de l'écran.</p>
+ </div>
+ <div class="phone"><img src="img/mobile.jpg" alt="Le jeu sur téléphone : joystick, boutons Turbo, Skate, Mission et la fiche de la place de la Bourse" loading="lazy"></div>
+</div></section>
+
+<section class="band gal" id="images"><div class="wrap">
+ <div class="head">
+  <h2>27 lieux à découvrir</h2>
+  <div class="btns"><button type="button" id="prev" aria-label="Image précédente">‹</button><button type="button" id="next" aria-label="Image suivante">›</button></div>
+ </div>
+ <div class="track" id="track" tabindex="0" aria-label="Captures d'écran du jeu">
+  <figure><img src="img/cite-du-vin.jpg" alt="Cité du Vin dans le jeu" loading="lazy"><figcaption><b>Cité du Vin.</b> Au bord de la Garonne, avec des missions à proximité.</figcaption></figure>
+  <figure><img src="img/pont.jpg" alt="Pont de Pierre dans le jeu" loading="lazy"><figcaption><b>Pont de Pierre.</b> On traverse la Garonne à pied ou en voiture.</figcaption></figure>
+  <figure><img src="img/stade.jpg" alt="Stade Chaban-Delmas dans le jeu" loading="lazy"><figcaption><b>Stade Chaban-Delmas.</b> On peut en faire le tour.</figcaption></figure>
+  <figure><img src="img/base.jpg" alt="Base sous-marine dans le jeu" loading="lazy"><figcaption><b>Base sous-marine.</b> Avec les Bassins des Lumières à côté.</figcaption></figure>
+ </div>
+</div></section>
+
+<section class="band part" id="partenaires"><div class="wrap grid">
+ <div>
+  <h2>Devenir partenaire</h2>
+  <p>Le jeu est gratuit grâce aux commerces bordelais qui le soutiennent. Leur logo apparaît sur leur bâtiment, à leur adresse dans le jeu : à vous de les trouver.</p>
+  <p class="mail soft">Commerçant à Bordeaux et envie d'apparaître dans le jeu ? Écrivez à adrien@grandkiff.fr</p>
+ </div>
+ <div class="demo" aria-label="Exemple d'un commerce partenaire dans le jeu">
+  <img src="img/bourse.jpg" alt="" loading="lazy" style="object-position:30% 50%">
+  <div class="pin">LOGO<br>PARTENAIRE</div>
+  <div class="fic"><small>Commerce partenaire</small><strong>Nom du commerce</strong>Son adresse et une phrase pour le présenter.</div>
+ </div>
+</div></section>
+
+<section class="band ins" id="inscription"><div class="wrap">
+ <h2>Suivre les nouveautés</h2>
+ <p>Nouvelles missions, nouveaux quartiers : le jeu s'agrandit. Suivez GKB sur Instagram et TikTok, les comptes arrivent très bientôt.</p>
+</div></section>
+
+<footer><div class="wrap">
+ <span>Grand Kiff à Bordeaux · créé à Bordeaux</span>
+ <span>Adrien Borsik · adrien@grandkiff.fr</span>
+</div></footer>
+
+<script>
+{
+const pl=document.getElementById('jouer'),goBtn=document.getElementById('go');
+let fr=null;
+const start=()=>{if(fr)return fr;fr=document.createElement('iframe');fr.src='jeu.html';fr.title='Grand Kiff à Bordeaux';fr.allow='fullscreen; autoplay';fr.setAttribute('allowfullscreen','');pl.innerHTML='';pl.appendChild(fr);fr.addEventListener('load',()=>fr.focus());fr.focus();return fr};
+const mob=matchMedia('(pointer:coarse)').matches;
+const full=on=>{pl.classList.toggle('full',on);if(fr)setTimeout(()=>fr.focus(),50)};
+const OPEN=Date.UTC(2026,11,24,23,0,0),early=Date.now()<OPEN;
+const goFull=()=>{start();const el=pl,f=el.requestFullscreen||el.webkitRequestFullscreen;if(mob||!f){full(true);return}try{const p=f.call(el);if(p&&p.catch)p.catch(()=>full(true))}catch(e){full(true)}};
+if(early){goBtn.disabled=true;goBtn.style.cursor='default';goBtn.innerHTML='<span style="font-size:.8em">LE 25 DÉCEMBRE</span>Le jeu sera disponible ici dès Noël';
+ const bar=document.querySelector('.bar');if(bar)bar.style.display='none';
+ const cta=document.querySelector('nav .cta');if(cta)cta.textContent='Dès le 25 décembre';
+ const d=document.querySelector('.hero .date');if(d)d.textContent='Gratuit, sans installation, dès le 25 décembre';}
+else goBtn.addEventListener('click',goFull);
+document.getElementById('quit').addEventListener('click',()=>full(false));
+document.getElementById('fs').addEventListener('click',()=>{start();const el=pl,f=el.requestFullscreen||el.webkitRequestFullscreen;if(mob||!f){full(true);return}try{const p=f.call(el);if(p&&p.catch)p.catch(()=>full(true))}catch(e){full(true)}});
+
+const t=document.getElementById('track');
+const go=d=>{const w=t.querySelector('figure').getBoundingClientRect().width+16;t.scrollBy({left:d*w,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+const f=document.getElementById('f'),em=document.getElementById('email'),ok=document.getElementById('ok'),err=document.getElementById('err');
+if(f)f.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim())){err.textContent='Vérifiez l\'adresse email.';em.focus();return}
+ if(!ok.checked){err.textContent='Cochez la case pour accepter de recevoir l\'annonce.';ok.focus();return}
+ err.textContent='';
+ document.getElementById('fields').style.display='none';
+ document.getElementById('merci').style.display='block';
+});
+}
+</script>
+</body>
+</html>
