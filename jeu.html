@@ -784,11 +784,12 @@ const [bx,by]=SP.bourse;
 const [psx,psy]=nearest(bx+8,by+2,(x,y)=>G[idx(x,y)]===PLAZA,20);
 const player={x:(psx+.5)*T,y:(psy+.5)*T,face:0,step:0,car:null};
 {const F=MODELS.ferrari;const [cx,cy]=nearest(psx+1,psy+1,(x,y)=>G[idx(x,y)]===ROAD&&!TRK[idx(x,y)]&&!TRK[idx(x+1,y)]&&!TRK[idx(x-1,y)]&&carFree((x+.5)*T,(y+.5)*T,-Math.PI/2,F),20);addCar((cx+.5)*T,(cy+.5)*T,-Math.PI/2,carLocked("ferrari")?"tesla":"ferrari",carLocked("ferrari")?"#c0392b":"#d40000");
- const [lx,ly]=nearest(cx,cy+4,(x,y)=>G[idx(x,y)]===ROAD&&!TRK[idx(x,y)]&&!TRK[idx(x+1,y)]&&!TRK[idx(x-1,y)]&&Math.abs(y-cy)>=3&&carFree((x+.5)*T,(y+.5)*T,-Math.PI/2,MODELS.lambo),20);if(carLocked("lambo"))addCar((lx+.5)*T,(ly+.5)*T,-Math.PI/2,"pickup");else addCar((lx+.5)*T,(ly+.5)*T,-Math.PI/2,"lambo","#9be02a");
- for(const [m,dy] of [[carLocked("cyber")?"limo":"cyber",-5]]){const q=nearest(cx,cy+dy,(x,y)=>Math.abs(y-cy-dy)<=1&&G[idx(x,y)]===ROAD&&G[idx(x-1,y)]===ROAD&&G[idx(x-2,y)]!==ROAD&&!TRK[idx(x,y)]&&!TRK[idx(x+1,y)]&&!TRK[idx(x-1,y)]&&carFree((x+.5)*T,(y+.5)*T,-Math.PI/2,MODELS[m])&&!cars.some(c=>Math.hypot(c.x-(x+.5)*T,c.y-(y+.5)*T)<90),20);if(q)addCar((q[0]+.5)*T,(q[1]+.5)*T,-Math.PI/2,m)}
- if(!carLocked("victory")){const q=nearest(cx-4,cy+4,(x,y)=>G[idx(x,y)]===PLAZA&&carFree((x+.5)*T,(y+.5)*T,-Math.PI/2,MODELS.victory)&&!cars.some(c=>Math.hypot(c.x-(x+.5)*T,c.y-(y+.5)*T)<90),12);if(q)addCar((q[0]+.5)*T,(q[1]+.5)*T,-Math.PI/2,"victory")}
- for(const [m,dx,dy] of [["chrono",-8,4],["nocturne",-6,9]])if(!carLocked(m)){/* v103 : Blackmobile garée au centre de la pelouse du stade, angle testé = angle de dépôt */const st=m==="nocturne"&&SP.stade,ox=st?Math.floor(SP.stade[0]):cx+dx,oy=st?Math.floor(SP.stade[1]):cy+dy,ok=t=>st?t!==BUILD&&!carBlock(t):t===PLAZA;const q=nearest(ox,oy,(x,y)=>ok(G[idx(x,y)])&&carFree((x+.5)*T,(y+.5)*T,0,MODELS[m])&&!cars.some(c=>Math.hypot(c.x-(x+.5)*T,c.y-(y+.5)*T)<(m==="nocturne"?150:90)),14)
-if(q)addCar((q[0]+.5)*T,(q[1]+.5)*T,0,m)}}
+ const [lx,ly]=nearest(cx,cy+4,(x,y)=>G[idx(x,y)]===ROAD&&!TRK[idx(x,y)]&&!TRK[idx(x+1,y)]&&!TRK[idx(x-1,y)]&&Math.abs(y-cy)>=3&&carFree((x+.5)*T,(y+.5)*T,-Math.PI/2,MODELS.lambo),20);if(carLocked("lambo"))addCar((lx+.5)*T,(ly+.5)*T,-Math.PI/2,"pickup");
+ if(carLocked("cyber")){const m="limo",dy=-5,q=nearest(cx,cy+dy,(x,y)=>Math.abs(y-cy-dy)<=1&&G[idx(x,y)]===ROAD&&G[idx(x-1,y)]===ROAD&&G[idx(x-2,y)]!==ROAD&&!TRK[idx(x,y)]&&!TRK[idx(x+1,y)]&&!TRK[idx(x-1,y)]&&carFree((x+.5)*T,(y+.5)*T,-Math.PI/2,MODELS[m])&&!cars.some(c=>Math.hypot(c.x-(x+.5)*T,c.y-(y+.5)*T)<90),20);if(q)addCar((q[0]+.5)*T,(q[1]+.5)*T,-Math.PI/2,m)}
+ /* v103 : toutes les voitures de la progression (débloquées ou non, cadenas si bloquée) sont garées sur la pelouse du stade Chaban-Delmas (Blackmobile au centre) */
+ if(SP.stade){const [sx,sy]=SP.stade.map(Math.floor),first=cars[0].model,COL={lambo:"#9be02a"};
+  const list=["nocturne","chrono","victory","cyber","lambo","ferrari","porsche","hummer","smart","twingo"].filter(m=>m!==first);
+  for(const m of list){const M=MODELS[m];const q=nearest(sx,sy,(x,y)=>{const t=G[idx(x,y)],px=(x+.5)*T,py=(y+.5)*T;return t!==BUILD&&!carBlock(t)&&carFree(px,py,0,M)&&!cars.some(c=>Math.abs(c.x-px)<c.L+M.L+10&&Math.abs(c.y-py)<c.Wd+M.Wd+10)},20);if(q)addCar((q[0]+.5)*T,(q[1]+.5)*T,0,m,COL[m])}}}
 {const f=cars[0],q=nearest(Math.floor(f.x/T),Math.floor(f.y/T),(x,y)=>pedOK(G[idx(x,y)])&&Math.hypot((x+.5)*T-f.x,(y+.5)*T-f.y)<64,6);if(q){player.x=(q[0]+.5)*T;player.y=(q[1]+.5)*T}}
 for(let n=0,g=0;n<200&&g<60000;g++){const x=ri(2,W-3),y=ri(2,H-3),i=idx(x,y);if(G[i]!==ROAD||TRK[i])continue;
   const l=G[idx(x-1,y)],r=G[idx(x+1,y)],u=G[idx(x,y-1)],d=G[idx(x,y+1)];let a;
@@ -935,6 +936,7 @@ const WAVES=[];for(let la=44.8150,q=0;la<44.8670;la+=0.0019,q++){if([44.8407,44.
 function waterNear(){for(let r=30;r<=130;r+=20)for(let k=0;k<16;k++){const a=k*Math.PI/8,x=player.x+Math.cos(a)*r,y=player.y+Math.sin(a)*r;if(deepRiv(x,y))return[x,y,a]}return null}
 function landNear(k){for(let r=30;r<=150;r+=15)for(let q=0;q<16;q++){const a=q*Math.PI/8,x=k.x+Math.cos(a)*r,y=k.y+Math.sin(a)*r;if(footFree(x,y))return[x,y]}return null}
 function skFree(x,y){for(const [ox,oy] of [[-7,-7],[7,-7],[-7,7],[7,7]]){const t=tileAt(x+ox,y+oy);if(t===BUILD||t===WATER||t<0)return false}return true}
+window.__gkPop=(t,m)=>{kitePop={t,s:m,life:180,bad:1}};
 function lockPop(nm,k){const n=unlAt(k),h=nStars();kitePop={t:"🔒 "+nm,s:"Débloqué à "+n+" ★ (il t'en manque "+(n-h)+")",life:120,bad:1}}
 function msNeeds(ks){return MS&&MS.steps.some(s=>ks.includes(s.k))}
 function startSkate(){if(!unl("skate")&&!msNeeds(["TRICK"])){lockPop("Skate","skate");return}player.kite={m:"skate",x:player.x,y:player.y,a:player.face||0,v:0,z:0,vz:0,air:false,spin:0,flip:0,hb:false,crash:0,wob:0,over:0};
@@ -2211,7 +2213,9 @@ function carSprite(c,brake){const em=c.M.emerg?(Math.floor(time/8)%2)+"-"+(Math.
   try{carBody(c,brake,false)}finally{ctx=old;time=ot;lowQ=oq;CBAKE=false;GLASS=og}
   let out=cv2;try{out=illus(cv2,1.35*S,[14,16,22,245])}catch(err){}
   e={img:out,w:CWREC,ox:-(c.L+pd),oy:-(c.Wd+pd),W:c.L*2+pd*2,H:c.Wd*2+pd*2};if(!BIGS)CARS_C.set(key,e);if(CARS_C.size>160)CARS_C.delete(CARS_C.keys().next().value);return e}
-function drawCar(c){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);const SC=CARK*(c.M.sc||1);ctx.scale(SC,SC);const sL=c.L,sW=c.Wd;c.L=sL/SC;c.Wd=sW/SC;try{drawCar0(c)}finally{c.L=sL;c.Wd=sW;ctx.restore()}}
+function drawCar(c){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);const SC=CARK*(c.M.sc||1);ctx.scale(SC,SC);const sL=c.L,sW=c.Wd;c.L=sL/SC;c.Wd=sW/SC;try{drawCar0(c)}finally{c.L=sL;c.Wd=sW;ctx.restore()}
+ /* v103 : cadenas au-dessus des voitures pas encore débloquées */
+ if(!c.ai&&!c.tr&&carLocked(c.model)&&!WMAP){ctx.save();ctx.font="700 13px Fredoka, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";const t="🔒 "+unlAt(c.model)+" ★",w=ctx.measureText(t).width+12,y=c.y-c.Wd-22;ctx.fillStyle="rgba(58,13,28,.85)";ctx.beginPath();ctx.roundRect?ctx.roundRect(c.x-w/2,y-10,w,20,8):ctx.rect(c.x-w/2,y-10,w,20);ctx.fill();ctx.fillStyle="#e8c27a";ctx.fillText(t,c.x,y+1);ctx.restore()}}
 function drawCar0(c){
   const L=c.L,Wd=c.Wd,me=c===player.car;
   {const a=-c.a+0.8;ctx.save();ctx.translate(Math.cos(a)*4,Math.sin(a)*4);ctx.fillStyle="rgba(0,0,0,.16)";rr(-L-3,-Wd-3,L*2+6,Wd*2+6,10);ctx.fillStyle="rgba(0,0,0,.24)";rr(-L,-Wd,L*2,Wd*2,8);ctx.restore()}
@@ -2881,9 +2885,10 @@ updStars();
 <script>
 /* v103 : plein écran (bouton PC + bouton tactile) */
 (()=>{const de=document.documentElement,isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
- const tog=e=>{e&&e.preventDefault();try{if(isFS()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const f=de.requestFullscreen||de.webkitRequestFullscreen;const r=f&&f.call(de);if(r&&r.catch)r.catch(()=>{})}}catch(_){}try{e&&e.currentTarget&&e.currentTarget.blur()}catch(_){}window.focus()};
+ const blocked=()=>{window.__gkPop&&window.__gkPop("Plein écran bloqué ici","Ouvre le fichier du jeu dans ton navigateur, ou le site")};
+ const tog=e=>{e&&e.preventDefault();if(!isFS()&&document.fullscreenEnabled===false&&!document.webkitFullscreenEnabled){blocked();return}try{if(isFS()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const f=de.requestFullscreen||de.webkitRequestFullscreen;const r=f&&f.call(de);if(r&&r.catch)r.catch(()=>blocked())}}catch(_){}try{e&&e.currentTarget&&e.currentTarget.blur()}catch(_){}window.focus()};
  const upd=()=>{const b=document.getElementById("fsb");if(b)b.textContent=isFS()?"✕ Quitter le plein écran":"⛶ Plein écran";const t=document.getElementById("bFS");if(t)t.textContent=isFS()?"✕":"⛶"};
  for(const id of ["fsb","bFS"]){const b=document.getElementById(id);if(b){b.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("click",tog);b.addEventListener("touchend",e=>{tog(e)},{passive:false})}}
  document.addEventListener("fullscreenchange",upd);document.addEventListener("webkitfullscreenchange",upd);
- if(!(de.requestFullscreen||de.webkitRequestFullscreen)){const b=document.getElementById("fsb"),t=document.getElementById("bFS");if(b)b.style.display="none";if(t)t.style.display="none"}})();/* fin plein écran */
+ })();/* fin plein écran */
 </script>
