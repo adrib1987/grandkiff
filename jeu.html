@@ -789,7 +789,8 @@ const player={x:(psx+.5)*T,y:(psy+.5)*T,face:0,step:0,car:null};
  /* v103 : toutes les voitures de la progression (débloquées ou non, cadenas si bloquée) sont garées sur la pelouse du stade Chaban-Delmas (Blackmobile au centre) */
  if(SP.stade){const [sx,sy]=SP.stade.map(Math.floor),first=cars[0].model,COL={lambo:"#9be02a"};
   const list=["nocturne","chrono","victory","cyber","lambo","ferrari","porsche","hummer","smart","twingo"].filter(m=>m!==first);
-  for(const m of list){const M=MODELS[m];const q=nearest(sx,sy,(x,y)=>{const t=G[idx(x,y)],px=(x+.5)*T,py=(y+.5)*T;return t!==BUILD&&!carBlock(t)&&carFree(px,py,0,M)&&!cars.some(c=>Math.abs(c.x-px)<c.L+M.L+10&&Math.abs(c.y-py)<c.Wd+M.Wd+10)},20);if(q)addCar((q[0]+.5)*T,(q[1]+.5)*T,0,m,COL[m])}}}
+  const SLOTS=[[0,0],[-7,-5],[-2,-5],[3,-5],[8,-5],[-7,5],[-2,5],[3,5],[8,5],[-7,0],[7,0]];let si=0;
+  for(const m of list){const M=MODELS[m];const fr=(x,y)=>{const t=G[idx(x,y)],px=(x+.5)*T,py=(y+.5)*T;return t!==BUILD&&!carBlock(t)&&carFree(px,py,0,M)&&!cars.some(c=>Math.abs(c.x-px)<c.L+M.L+40&&Math.abs(c.y-py)<c.Wd+M.Wd+40)};let q=null;while(!q&&si<SLOTS.length){const [dx,dy]=SLOTS[si++];if(fr(sx+dx,sy+dy))q=[sx+dx,sy+dy]}if(!q)q=nearest(sx,sy,(x,y)=>{const t=G[idx(x,y)],px=(x+.5)*T,py=(y+.5)*T;return t!==BUILD&&!carBlock(t)&&carFree(px,py,0,M)&&!cars.some(c=>Math.abs(c.x-px)<c.L+M.L+10&&Math.abs(c.y-py)<c.Wd+M.Wd+10)},20);if(q)addCar((q[0]+.5)*T,(q[1]+.5)*T,0,m,COL[m])}}}
 {const f=cars[0],q=nearest(Math.floor(f.x/T),Math.floor(f.y/T),(x,y)=>pedOK(G[idx(x,y)])&&Math.hypot((x+.5)*T-f.x,(y+.5)*T-f.y)<64,6);if(q){player.x=(q[0]+.5)*T;player.y=(q[1]+.5)*T}}
 for(let n=0,g=0;n<200&&g<60000;g++){const x=ri(2,W-3),y=ri(2,H-3),i=idx(x,y);if(G[i]!==ROAD||TRK[i])continue;
   const l=G[idx(x-1,y)],r=G[idx(x+1,y)],u=G[idx(x,y-1)],d=G[idx(x,y+1)];let a;
