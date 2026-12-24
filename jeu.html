@@ -786,11 +786,15 @@ const player={x:(psx+.5)*T,y:(psy+.5)*T,face:0,step:0,car:null};
 {const F=MODELS.ferrari;const [cx,cy]=nearest(psx+1,psy+1,(x,y)=>G[idx(x,y)]===ROAD&&!TRK[idx(x,y)]&&!TRK[idx(x+1,y)]&&!TRK[idx(x-1,y)]&&carFree((x+.5)*T,(y+.5)*T,-Math.PI/2,F),20);addCar((cx+.5)*T,(cy+.5)*T,-Math.PI/2,carLocked("ferrari")?"tesla":"ferrari",carLocked("ferrari")?"#c0392b":"#d40000");
  const [lx,ly]=nearest(cx,cy+4,(x,y)=>G[idx(x,y)]===ROAD&&!TRK[idx(x,y)]&&!TRK[idx(x+1,y)]&&!TRK[idx(x-1,y)]&&Math.abs(y-cy)>=3&&carFree((x+.5)*T,(y+.5)*T,-Math.PI/2,MODELS.lambo),20);if(carLocked("lambo"))addCar((lx+.5)*T,(ly+.5)*T,-Math.PI/2,"pickup");
  if(carLocked("cyber")){const m="limo",dy=-5,q=nearest(cx,cy+dy,(x,y)=>Math.abs(y-cy-dy)<=1&&G[idx(x,y)]===ROAD&&G[idx(x-1,y)]===ROAD&&G[idx(x-2,y)]!==ROAD&&!TRK[idx(x,y)]&&!TRK[idx(x+1,y)]&&!TRK[idx(x-1,y)]&&carFree((x+.5)*T,(y+.5)*T,-Math.PI/2,MODELS[m])&&!cars.some(c=>Math.hypot(c.x-(x+.5)*T,c.y-(y+.5)*T)<90),20);if(q)addCar((q[0]+.5)*T,(q[1]+.5)*T,-Math.PI/2,m)}
- /* v103 : toutes les voitures de la progression (débloquées ou non, cadenas si bloquée) sont garées sur la pelouse du stade Chaban-Delmas (Blackmobile au centre) */
- if(SP.stade){const [sx,sy]=SP.stade.map(Math.floor),first=cars[0].model,COL={lambo:"#9be02a"};
-  const list=["nocturne","chrono","victory","cyber","lambo","ferrari","porsche","hummer","smart","twingo"].filter(m=>m!==first);
-  const SLOTS=[[0,0],[-7,-5],[-2,-5],[3,-5],[8,-5],[-7,5],[-2,5],[3,5],[8,5],[-7,0],[7,0]];let si=0;
-  for(const m of list){const M=MODELS[m];const fr=(x,y)=>{const t=G[idx(x,y)],px=(x+.5)*T,py=(y+.5)*T;return t!==BUILD&&!carBlock(t)&&carFree(px,py,0,M)&&!cars.some(c=>Math.abs(c.x-px)<c.L+M.L+40&&Math.abs(c.y-py)<c.Wd+M.Wd+40)};let q=null;while(!q&&si<SLOTS.length){const [dx,dy]=SLOTS[si++];if(fr(sx+dx,sy+dy))q=[sx+dx,sy+dy]}if(!q)q=nearest(sx,sy,(x,y)=>{const t=G[idx(x,y)],px=(x+.5)*T,py=(y+.5)*T;return t!==BUILD&&!carBlock(t)&&carFree(px,py,0,M)&&!cars.some(c=>Math.abs(c.x-px)<c.L+M.L+10&&Math.abs(c.y-py)<c.Wd+M.Wd+10)},20);if(q)addCar((q[0]+.5)*T,(q[1]+.5)*T,0,m,COL[m])}}}
+ /* v103 : gros garage hors boulevard, rive droite : toutes les voitures de la progression y sont garées (cadenas tant qu'elles sont bloquées) */
+ {const X0=324,Y0=246,GW=28,GH=22,X1=X0+GW,Y1=Y0+GH,set=(x,y,t)=>{if(!inb(x,y))return;const i=idx(x,y);G[i]=t;C[i]=0;MAJ[i]=0;TRK[i]=0};
+  for(let y=Y0-3;y<Y1+3;y++)for(let x=X0-3;x<X1+3;x++)if(inb(x,y)&&G[idx(x,y)]===TREE)set(x,y,GRASS);
+  for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++){const wall=y===Y0||y===Y1-1||x===X1-1||(x===X0&&(y<Y0+7||y>Y1-8));set(x,y,wall?BUILD:PLAZA)}
+  let ex=X0-1;while(ex>X0-14&&inb(ex,Y0+10)&&G[idx(ex,Y0+10)]!==ROAD)ex--;for(let y=Y0+7;y<=Y1-8;y++)for(let x=ex;x<X0;x++)set(x,y,ROAD);
+  SP.garage=[X0,Y0,GW,GH];
+  const first=cars[0].model,COL={lambo:"#9be02a"},list=["nocturne","chrono","victory","cyber","lambo","ferrari","porsche","hummer","smart","twingo"].filter(m=>m!==first);
+  const SL=[];for(let k=0;k<6;k++){SL.push([X0+5+k*4,Y0+4.5,Math.PI/2]);SL.push([X0+5+k*4,Y1-4.5,-Math.PI/2])}
+  let si=0;for(const m of list){const M=MODELS[m];while(si<SL.length){const [x,y,a]=SL[si++];const px=(x+.5)*T,py=y*T;if(carFree(px,py,a,M)){addCar(px,py,a,m,COL[m]);break}}}}}
 {const f=cars[0],q=nearest(Math.floor(f.x/T),Math.floor(f.y/T),(x,y)=>pedOK(G[idx(x,y)])&&Math.hypot((x+.5)*T-f.x,(y+.5)*T-f.y)<64,6);if(q){player.x=(q[0]+.5)*T;player.y=(q[1]+.5)*T}}
 for(let n=0,g=0;n<200&&g<60000;g++){const x=ri(2,W-3),y=ri(2,H-3),i=idx(x,y);if(G[i]!==ROAD||TRK[i])continue;
   const l=G[idx(x-1,y)],r=G[idx(x+1,y)],u=G[idx(x,y-1)],d=G[idx(x,y+1)];let a;
@@ -1752,6 +1756,17 @@ function drawCail(){const [gx,gy]=SP.cailhau,[dx,dy]=SP.cailD,x=gx*T,y=gy*T,ang=
   ctx.fillStyle=GOLD;ctx.fillRect(cx-2,cy-14,4,28);ctx.fillRect(cx-9,cy-7,18,4)})}
 // --- Stade Chaban-Delmas (ex-Parc Lescure, 1938, art déco) : façade crème, toit en béton en porte-à-faux sans poteaux,
 //     tribunes bordeaux en anneau avec virages arrondis, pelouse de rugby, tour de Marathon à l'entrée côté boulevard
+/* v103 : dessin du garage GKB (rive droite, hors boulevard) */
+if(SP.garage){const [gx,gy,gw,gh]=SP.garage;const m=MON(gx,gy,gw,gh,4,()=>{const X=gx*T,Y=gy*T,w=gw*T,h=gh*T;
+  ctx.fillStyle="rgba(20,20,30,.28)";ctx.fillRect(X+10,Y+12,w,h);
+  ctx.fillStyle="#9fa4aa";ctx.fillRect(X,Y,w,h);ctx.fillStyle="rgba(255,255,255,.06)";for(let y=Y;y<Y+h;y+=64)ctx.fillRect(X,y,w,32);
+  ctx.strokeStyle="#f4f1e8";ctx.lineWidth=4;ctx.beginPath();for(let k=0;k<=6;k++){const x=X+(3+k*4)*T;ctx.moveTo(x,Y+T);ctx.lineTo(x,Y+7.5*T);ctx.moveTo(x,Y+h-T);ctx.lineTo(x,Y+h-7.5*T)}ctx.stroke();
+  ctx.strokeStyle="#e8c27a";ctx.setLineDash([26,18]);ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(X+T,Y+h/2);ctx.lineTo(X+w-2*T,Y+h/2);ctx.stroke();ctx.setLineDash([]);
+  ctx.save();ctx.translate(X+w-3.2*T,Y+h/2);ctx.rotate(-Math.PI/2);ctx.font="64px Anton, Impact, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="rgba(232,194,122,.9)";ctx.fillText("GARAGE GKB",0,0);ctx.restore();
+  const wl=(x,y,ww,hh)=>{ctx.fillStyle="#5e1424";ctx.fillRect(x,y,ww,hh);ctx.fillStyle="#8c1d3f";ctx.fillRect(x+3,y+3,ww-6,hh-6);ctx.fillStyle="#e8c27a";ctx.fillRect(x+3,y+3,ww-6,4)};
+  wl(X,Y,w,T);wl(X,Y+h-T,w,T);wl(X+w-T,Y,T,h);wl(X,Y,T,7*T);wl(X,Y+h-7*T,T,7*T);
+  ctx.fillStyle="#3a0d1c";ctx.beginPath();ctx.roundRect(X-3.6*T,Y+3*T,3.2*T,2.6*T,10);ctx.fill();ctx.strokeStyle="#e8c27a";ctx.lineWidth=4;ctx.stroke();
+  ctx.font="30px Anton, Impact, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#e8c27a";ctx.fillText("GARAGE",X-2*T,Y+4.3*T)});m.flat=1}
 {const [X0,Y0,X1,Y1]=SP.stadeR;MON(X0,Y0,X1-X0,Y1-Y0,1,()=>{const X=X0*T,Y=Y0*T,w=(X1-X0)*T,h=(Y1-Y0)*T,cx=X+w/2,cy=Y+h/2;
   // v98 d'après photo : parvis en briques, cuvette ovale large, toits blancs, tribunes nord/sud plus hautes, pelouse de rugby ouest-est
   const bx=X+T,by=Y+T,bw=w-2*T,bh=h-2*T,PX=X+8*T,PY=Y+6*T,PW=w-16*T,PH=h-12*T;
