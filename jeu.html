@@ -813,7 +813,7 @@ const player={x:(psx+.5)*T,y:(psy+.5)*T,face:0,step:0,car:null};
   const GSL=[["twingo",X0+5,Y0+4.5,Math.PI/2],["smart",X0+9,Y0+4.5,Math.PI/2],["hummer",X0+13,Y0+4.5,Math.PI/2],["porsche",X0+17,Y0+4.5,Math.PI/2],["ferrari",X0+21,Y0+4.5,Math.PI/2],["lambo",X0+25,Y0+4.5,Math.PI/2],
     ["cyber",X0+9,Y1-4.5,-Math.PI/2],["victory",X0+13,Y1-4.5,-Math.PI/2],["chrono",X0+17,Y1-4.5,-Math.PI/2],["nocturne",X0+22.5,Y1-5.5,-Math.PI/2]];
   SP.gslots=GSL.map(([m,x,y,a])=>({m,x:(x+.5)*T,y:y*T,a,n:unlAt(m)}));
-  for(const sl of SP.gslots){if(sl.m===first||carLocked(sl.m))continue;const M=MODELS[sl.m];if(carFree(sl.x,sl.y,sl.a,M))addCar(sl.x,sl.y,sl.a,sl.m,COL[sl.m]);else console.log("GARAGE place pleine",sl.m)}}}
+  for(const sl of SP.gslots){if(carLocked(sl.m))continue;const M=MODELS[sl.m];if(carFree(sl.x,sl.y,sl.a,M))addCar(sl.x,sl.y,sl.a,sl.m,COL[sl.m]);else console.log("GARAGE place pleine",sl.m)}}}
 {const f=cars[0],q=nearest(Math.floor(f.x/T),Math.floor(f.y/T),(x,y)=>pedOK(G[idx(x,y)])&&Math.hypot((x+.5)*T-f.x,(y+.5)*T-f.y)<64,6);if(q){player.x=(q[0]+.5)*T;player.y=(q[1]+.5)*T}}
 for(let n=0,g=0;n<200&&g<60000;g++){const x=ri(2,W-3),y=ri(2,H-3),i=idx(x,y);if(G[i]!==ROAD||TRK[i])continue;
   const l=G[idx(x-1,y)],r=G[idx(x+1,y)],u=G[idx(x,y-1)],d=G[idx(x,y+1)];let a;
@@ -2899,7 +2899,7 @@ function closeUnlock(){const el=document.getElementById("unlk");el.className="";
 function trafAdd(m){const M=MODELS[m],k=MODEL_MIX.filter(x=>x===m).length/MODEL_MIX.length,n=Math.max(4,Math.round(TRAF.length*Math.max(k,m==="cyber"?1/14:0)));let d=0;
   const pool=TRAF.filter(c=>c!==player.car&&!c.mission&&Math.hypot(c.x-player.x,c.y-player.y)>900);for(let i=pool.length-1;i>0;i--){const r=Math.floor(Math.random()*(i+1));[pool[i],pool[r]]=[pool[r],pool[i]]}
   for(const c of pool){if(d>=n)break;c.model=m;c.M=M;c.L=M.L;c.Wd=M.Wd;c.color=M.cols[Math.floor(Math.random()*M.cols.length)];d++}}
-function parkNew(m){try{const p=roadNear([player.x/T,player.y/T],MODELS[m]);addCar(p[0],p[1],0,m)}catch(e){}if(m!=="nocturne")try{trafAdd(m)}catch(e){}}
+function parkNew(m){try{const sl=(SP.gslots||[]).find(q=>q.m===m);if(sl&&!cars.some(c=>c.model===m&&Math.hypot(c.x-sl.x,c.y-sl.y)<5))addCar(sl.x,sl.y,sl.a,m,m==="lambo"?"#9be02a":undefined)}catch(e){}try{const p=roadNear([player.x/T,player.y/T],MODELS[m]);addCar(p[0],p[1],0,m)}catch(e){}if(m!=="nocturne")try{trafAdd(m)}catch(e){}}
 function showUnlock(u){const el=document.getElementById("unlk"),car=!u[2];chime();setTimeout(chime,200);setTimeout(chime,420);clearTimeout(unlT);
   if(car){let img="";try{img=bigCar(u[1],8)}catch(e){}
     el.innerHTML=`<div class="rays"></div><div class="box"><div class="t">★ ${u[0]} · NOUVELLE VOITURE DÉBLOQUÉE</div><div class="n">${MODELS[u[1]].name}</div>${img?`<img src="${img}" alt="">`:""}<div class="s">${u[0]>=EP_ORDER.length?"Tu as gagné les 28 épreuves ! ":""}Ta nouvelle voiture t'attend garée juste à côté de toi.</div><button id="unlok">Continuer</button></div>`;
