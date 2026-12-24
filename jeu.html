@@ -207,7 +207,7 @@ body.touch #rpos{font-size:32px}body.touch #rpos sup{font-size:16px}body.touch #
 #intro .trk{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px 2px;padding:10px 0 4px}
 #intro .st{min-width:0;text-align:center;font-size:11px;line-height:1.15}
 #intro .st .c{width:50px;height:50px;margin:0 auto 4px;border-radius:50%;background:#fbf1e3;border:3px solid #ffd23f;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:26px}
-#intro .st .c img{width:46px;filter:grayscale(1) blur(4px) brightness(.8);opacity:.75}
+#intro .st .c img{width:46px;filter:grayscale(1) blur(4px) brightness(.8);opacity:.75}#intro .st.ok .c img{filter:none;opacity:1}#intro .st.ok .c{border-color:#7ee08a}
 #intro .st b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;color:#ffd23f;font-size:14px}
 #intro .pg{display:inline-block;margin:8px auto 4px;padding:7px 14px;border-radius:10px;background:rgba(232,194,122,.13);border:1.5px solid rgba(232,194,122,.7);font-size:15px}
 #intro .pg kbd{font:inherit;font-weight:600;background:#fbf1e3;color:#3a0d1c;border-radius:4px;padding:0 5px}
@@ -2922,7 +2922,7 @@ updStars();
 /* v96 : écran d'accueil pendant le chargement */
 {const it=document.getElementById("intro"),t0=performance.now();let rd=false,gone=false
   const tr=document.getElementById("itrk");let h=""
-  for(const u of UNL){h+=`<div class="st"><div class="c" data-m="${u[2]?"":u[1]}">${u[2]?UICO[u[1]]:"🚗"}</div><b>${u[0]} ★</b>${unlName(u)}</div>`}tr.innerHTML=h
+  const nSt=(()=>{try{return nStars()}catch(e){return 0}})();for(const u of UNL){h+=`<div class="st${nSt>=u[0]?" ok":""}"><div class="c" data-m="${u[2]?"":u[1]}">${u[2]?UICO[u[1]]:"🚗"}</div><b>${u[0]} ★</b>${unlName(u)}</div>`}tr.innerHTML=h
   const fillC=k=>{let miss=0;for(const d of tr.querySelectorAll(".c[data-m]")){const m=d.dataset.m;if(!m||d.querySelector("img"))continue;try{d.innerHTML=`<img src="${bigCar(m,3)}" alt="">`}catch(e){miss++}}if(miss&&k<40)setTimeout(()=>fillC(k+1),250)};setTimeout(()=>fillC(0),150)
   const done=()=>{if(gone)return;gone=true;it.classList.add("out");setTimeout(()=>it.remove(),600)}
   const nx=document.getElementById("inext");nx.addEventListener("click",e=>{e.stopPropagation();if(rd)done()});addEventListener("keydown",e=>{if(rd&&!gone&&(e.code==="Enter"||e.code==="Space")){e.preventDefault();done()}})
