@@ -889,8 +889,9 @@ addEventListener("blur",()=>{for(const k in keys)keys[k]=false});
 
 window.__musOff=(()=>{try{return localStorage.getItem("gkb-mus")==="0"}catch(e){return false}})();
 function sndUI(){for(const [id,off] of [["bSound",muted],["bSnd2",muted],["bMus",muted||window.__musOff],["bMus2",muted||window.__musOff]]){const b=document.getElementById(id);if(b)b.classList.toggle("off",!!off)}}
-window.__togSnd=()=>{muted=!muted;if(master)master.gain.value=muted?0:1.7;sndUI()};
-window.__togMus=()=>{window.__musOff=!window.__musOff;try{localStorage.setItem("gkb-mus",window.__musOff?"0":"1")}catch(e){}sndUI()};
+window.__togSnd=()=>{muted=!muted;if(master)master.gain.value=muted?0:1.7;sndUI();window.__sndTip&&window.__sndTip(muted?"🔇 Son coupé":"🔊 Son remis")};
+window.__sndTip=t=>{let d=document.getElementById("sndTip");if(!d){d=document.createElement("div");d.id="sndTip";d.style.cssText="position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(58,13,28,.92);color:#fbf1e3;font:700 18px Fredoka,sans-serif;padding:8px 18px;border-radius:14px;z-index:200;pointer-events:none;transition:opacity .3s";document.body.appendChild(d)}d.textContent=t;d.style.opacity=1;clearTimeout(d.__t);d.__t=setTimeout(()=>d.style.opacity=0,1400)};
+window.__togMus=()=>{window.__musOff=!window.__musOff;try{localStorage.setItem("gkb-mus",window.__musOff?"0":"1")}catch(e){}sndUI();window.__sndTip(window.__musOff?"♫ Musique coupée":"♫ Musique remise")};
 setTimeout(()=>{sndUI();for(const id of ["bSnd2","bMus2"]){const b=document.getElementById(id);if(b){b.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("click",e=>{e.stopPropagation();(id==="bSnd2"?window.__togSnd:window.__togMus)();b.blur()})}}},0);
 let actx=null,master=null,scr=null,noiseBuf=null,E=null;
 function initAudio(){try{actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();{const cp=actx.createDynamicsCompressor();cp.threshold.value=-10;cp.ratio.value=4;master.connect(cp);cp.connect(actx.destination)}master.gain.value=muted?0:1.7;
@@ -1098,7 +1099,11 @@ if(TOUCH){document.body.classList.add("touch");document.getElementById("touch").
   btn("bE",()=>toggleCar());
   btn("bF",()=>{missionKey();tb.KeyF=true},()=>{tb.KeyF=false});
   document.getElementById("bMap").hidden=true;document.getElementById("khclose").addEventListener("click",()=>toggleKeys());document.getElementById("keyhelp").addEventListener("click",e=>{if(e.target.id==="keyhelp")toggleKeys()});{const mi=document.getElementById("mini");mi.style.pointerEvents="auto";mi.addEventListener("pointerup",e=>{e.preventDefault();if(running&&!showMap)toggleMap()})}
-  btn("bSound",()=>window.__togSnd());btn("bMus",()=>window.__togMus());
+  /* v104e : son/musique basculés seulement sur un vrai toucher (doigt levé sur le bouton), pas en frôlant */
+  for(const [id,f] of [["bSound",()=>window.__togSnd()],["bMus",()=>window.__togMus()]]){const b=document.getElementById(id);let pid=null;
+    b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();touchUsed=true;pid=e.pointerId;b.classList.add("on")});
+    b.addEventListener("pointerup",e=>{e.preventDefault();e.stopPropagation();b.classList.remove("on");if(pid!==e.pointerId)return;pid=null;const r=b.getBoundingClientRect();if(e.clientX>=r.left-6&&e.clientX<=r.right+6&&e.clientY>=r.top-6&&e.clientY<=r.bottom+6)f()});
+    for(const ev of ["pointercancel","pointerleave"])b.addEventListener(ev,()=>{pid=null;b.classList.remove("on")})}
   btn("bP",()=>{if(MS)finish(false,"Mission abandonnée.")});
 }
 function touchToKeys(){if(!TOUCH||!touchUsed)return;const c=player.car,m=Math.hypot(joy.x,joy.y);
@@ -2980,11 +2985,16 @@ function decode(){if(dec)return;dec=true;try{const bin=atob(B64.slice(B64.indexO
   const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const oc=new OC(1,22050,22050);
   const done=b=>{buf=b;B64=null},fail=e=>{dec=false;console.log("musique: décodage impossible",e)};const r=oc.decodeAudioData(u.buffer,done,fail);if(r&&r.then)r.then(done,fail)}catch(e){dec=false;console.log("musique",e)}}
 setTimeout(decode,1500);window.__musDbg=()=>{let r=0;if(mg&&!mg.__an){mg.__an=actx.createAnalyser();mg.connect(mg.__an)}if(mg&&mg.__an){const d=new Float32Array(2048);mg.__an.getFloatTimeDomainData(d);for(const v of d)r+=v*v;r=Math.sqrt(r/d.length)}return{buf:!!buf,dur:buf&&+buf.duration.toFixed(1),src:!!srcN,gain:mg&&+mg.gain.value.toFixed(2),rms:+r.toFixed(4)}};
+/* v104e : relance du son au moindre toucher et au retour sur la page (Android peut suspendre l'audio) */
+const wake=()=>{try{if(typeof actx!=="undefined"&&actx&&actx.state!=="running")actx.resume()}catch(e){}};
+for(const ev of ["pointerdown","touchend","keydown"])addEventListener(ev,wake,{capture:true,passive:true});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});
 setInterval(()=>{
   let on=false,m=false;try{on=running&&!document.hidden;m=muted||!!window.__musOff}catch(e){}
   if(typeof actx==="undefined"||!actx||!buf)return;
+  if(srcN&&srcN.context!==actx){try{srcN.stop();srcN.disconnect();mg.disconnect()}catch(e){}srcN=null}
   if(!srcN){mg=actx.createGain();mg.gain.value=0;mg.connect(actx.destination);srcN=actx.createBufferSource();srcN.buffer=buf;srcN.loop=true;srcN.loopStart=1;srcN.loopEnd=Math.min(buf.duration,1+LOOP);srcN.connect(mg);srcN.start(0,1)}
-  if(actx.state==="suspended"&&on)try{actx.resume()}catch(e){}
+  if(actx.state!=="running"&&on&&!m)try{actx.resume()}catch(e){}
   mg.gain.setTargetAtTime(on&&!m?MV:0,actx.currentTime,on?0.6:0.15);
 },100);
 }
